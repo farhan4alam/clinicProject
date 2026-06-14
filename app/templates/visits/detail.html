@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Visit{% endblock %}
+{% block content %}
+<h1 class="h4">Visit · {{ visit.patient.full_name }}</h1>
+<div class="form-surface">
+  <p><strong>Date:</strong> {{ visit.visit_date.strftime('%Y-%m-%d %H:%M') }}</p>
+  <p><strong>Diagnosis:</strong> {{ visit.diagnosis or '-' }}</p>
+  <p><strong>Notes:</strong> {{ visit.doctor_notes or '-' }}</p>
+  <p><strong>Follow-up:</strong> {{ visit.follow_up_date or '-' }}</p>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Medical History{% endblock %}
+{% block content %}
+<h1 class="h4 mb-3">Medical History · {{ patient.full_name }}</h1>
+<form method="post" class="form-surface">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for field, label in [
+    ('chief_complaints', 'Chief Complaints'),
+    ('symptoms', 'Symptoms'),
+    ('diagnosis', 'Diagnosis'),
+    ('allergies', 'Allergies'),
+    ('chronic_diseases', 'Chronic Diseases'),
+    ('previous_conditions', 'Previous Medical Conditions')
+  ] %}
+  <div class="mb-3">
+    <label class="form-label">{{ label }}</label>
+    <textarea class="form-control" name="{{ field }}" rows="3"></textarea>
+  </div>
+  {% endfor %}
+  <button class="btn btn-primary">Save History</button>
+  <a class="btn btn-outline-secondary" href="{{ url_for('patients.patient_detail', patient_id=patient.id) }}">Cancel</a>
+</form>
+{% endblock %}

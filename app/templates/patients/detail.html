@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.full_name }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+  <div>
+    <div class="text-muted">{{ patient.patient_code }}</div>
+    <h1 class="h3 mb-1">{{ patient.full_name }}</h1>
+    <div class="text-muted">{{ patient.age or '-' }} yrs · {{ patient.gender or '-' }} · {{ patient.mobile_number or '-' }}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('visits.new_visit', patient_id=patient.id) }}">New Visit</a>
+    {% if current_user.role in ['admin', 'doctor'] %}
+    <a class="btn btn-outline-primary" href="{{ url_for('medical_history.new_history', patient_id=patient.id) }}">Medical History</a>
+    <a class="btn btn-primary" href="{{ url_for('reports.patient_report', patient_id=patient.id) }}">Print Report</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="patient-summary mb-3">
+  <div><span>Blood Group</span><strong>{{ patient.blood_group or '-' }}</strong></div>
+  <div><span>Emergency</span><strong>{{ patient.emergency_contact or '-' }}</strong></div>
+  <div><span>Registered</span><strong>{{ patient.registration_date.strftime('%Y-%m-%d') }}</strong></div>
+  <div><span>Address</span><strong>{{ patient.address or '-' }}</strong></div>
+</div>
+
+<ul class="nav nav-tabs" role="tablist">
+  <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#visits" type="button">Visits</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#history" type="button">Medical History</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#rx" type="button">Prescriptions</button></li>
+  <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#attachments" type="button">Lab Reports</button></li>
+</ul>
+<div class="tab-content bg-white border border-top-0 rounded-bottom p-3">
+  <div class="tab-pane fade show active" id="visits">
+    {% for visit in patient.visits|sort(attribute='visit_date', reverse=true) %}
+    <div class="timeline-item">
+      <div class="d-flex justify-content-between">
+        <strong>{{ visit.visit_date.strftime('%Y-%m-%d %H:%M') }}</strong>
+        <a href="{{ url_for('prescriptions.new_prescription', visit_id=visit.id) }}">Prescription</a>
+      </div>
+      <div>{{ visit.diagnosis or 'No diagnosis recorded' }}</div>
+      <div class="text-muted">{{ visit.doctor_notes or '' }}</div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No visits yet.</p>
+    {% endfor %}
+  </div>
+  <div class="tab-pane fade" id="history">
+    {% for history in patient.medical_histories|sort(attribute='created_at', reverse=true) %}
+    <div class="timeline-item">
+      <strong>{{ history.created_at.strftime('%Y-%m-%d') }}</strong>
+      <div>Complaints: {{ history.chief_complaints or '-' }}</div>
+      <div>Symptoms: {{ history.symptoms or '-' }}</div>
+      <div>Diagnosis: {{ history.diagnosis or '-' }}</div>
+      <div>Allergies: {{ history.allergies or '-' }}</div>
+      <div>Chronic Diseases: {{ history.chronic_diseases or '-' }}</div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No medical history yet.</p>
+    {% endfor %}
+  </div>
+  <div class="tab-pane fade" id="rx">
+    {% for prescription in patient.prescriptions|sort(attribute='prescription_date', reverse=true) %}
+    <div class="timeline-item">
+      <div class="d-flex justify-content-between">
+        <strong>{{ prescription.prescription_date.strftime('%Y-%m-%d') }}</strong>
+        <a href="{{ url_for('prescriptions.print_prescription', prescription_id=prescription.id) }}">Print</a>
+      </div>
+      <ul class="mb-0">
+        {% for item in prescription.items %}
+        <li>{{ item.medicine_name }} · {{ item.dosage or '-' }} · {{ item.frequency or '-' }} · {{ item.duration or '-' }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No prescriptions yet.</p>
+    {% endfor %}
+  </div>
+  <div class="tab-pane fade" id="attachments">
+    <form class="row g-2 mb-3" method="post" action="{{ url_for('attachments.upload_attachment', patient_id=patient.id) }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-8"><input class="form-control" type="file" name="file" required></div>
+      <div class="col-md-4"><button class="btn btn-outline-primary w-100">Upload Lab Report</button></div>
+    </form>
+    <div class="table-responsive">
+      <table class="table table-sm">
+        <thead><tr><th>File</th><th>Type</th><th>Uploaded</th><th></th></tr></thead>
+        <tbody>
+          {% for attachment in patient.attachments|sort(attribute='created_at', reverse=true) %}
+          <tr>
+            <td>{{ attachment.file_name }}</td>
+            <td>{{ attachment.file_type or '-' }}</td>
+            <td>{{ attachment.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="text-end">
+              {% if current_user.role in ['admin', 'doctor'] %}
+              <a href="{{ url_for('attachments.download_attachment', attachment_id=attachment.id) }}">Download</a>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" class="text-muted">No lab reports uploaded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

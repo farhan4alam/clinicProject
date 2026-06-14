@@ -1,0 +1,96 @@
+body {
+  background: #f5f7fb;
+  color: #1f2937;
+}
+
+.login-shell {
+  min-height: calc(100vh - 3rem);
+  display: grid;
+  place-items: center;
+}
+
+.login-panel,
+.form-surface,
+.metric-card {
+  background: #fff;
+  border: 1px solid #dde3ee;
+  border-radius: 8px;
+  padding: 1.25rem;
+  box-shadow: 0 8px 24px rgba(31, 41, 55, 0.06);
+}
+
+.login-panel {
+  width: min(420px, 100%);
+}
+
+.patient-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.patient-summary > div {
+  background: #fff;
+  border: 1px solid #dde3ee;
+  border-radius: 8px;
+  padding: .9rem;
+}
+
+.patient-summary span {
+  display: block;
+  color: #6b7280;
+  font-size: .8rem;
+}
+
+.patient-summary strong {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.timeline-item {
+  border-left: 3px solid #0d6efd;
+  padding: .25rem 0 .75rem 1rem;
+  margin-bottom: .75rem;
+}
+
+.print-page {
+  background: #e5e7eb;
+}
+
+.print-sheet {
+  background: #fff;
+  width: min(960px, calc(100% - 2rem));
+  margin: 1rem auto;
+  padding: 2rem;
+  min-height: 90vh;
+}
+
+.signature {
+  margin-top: 5rem;
+  text-align: right;
+  border-top: 1px solid #111827;
+  width: 220px;
+  margin-left: auto;
+  padding-top: .5rem;
+}
+
+@media (max-width: 768px) {
+  .patient-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-page {
+    background: #fff;
+  }
+  .print-sheet {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}

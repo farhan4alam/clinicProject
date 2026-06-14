@@ -1,0 +1,30 @@
+<div class="table-responsive bg-white border rounded">
+  <table class="table table-hover align-middle mb-0">
+    <thead>
+      <tr>
+        <th>Patient ID</th>
+        <th>Name</th>
+        <th>Age</th>
+        <th>Gender</th>
+        <th>Mobile</th>
+        <th>Registered</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for patient in patients %}
+      <tr>
+        <td>{{ patient.patient_code }}</td>
+        <td>{{ patient.full_name }}</td>
+        <td>{{ patient.age or '-' }}</td>
+        <td>{{ patient.gender or '-' }}</td>
+        <td>{{ patient.mobile_number or '-' }}</td>
+        <td>{{ patient.registration_date.strftime('%Y-%m-%d') }}</td>
+        <td class="text-end"><a class="btn btn-sm btn-outline-primary" href="{{ url_for('patients.patient_detail', patient_id=patient.id) }}">Open</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="text-center text-muted py-4">No patients found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
